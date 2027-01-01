@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Collection Catalogue</title>
+<style>
+  :root {
+    --primary: #2F5496;
+    --primary-dark: #1F4E79;
+    --accent: #E2EFDA;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --border: #d0d7de;
+    --text: #1f2328;
+    --muted: #656d76;
+    --danger: #cf222e;
+    --success: #1a7f37;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  header {
+    background: var(--primary);
+    color: white;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  header h1 { font-size: 1.35rem; font-weight: 600; }
+  header .stats { font-size: 0.9rem; opacity: 0.9; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 1.25rem; }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    align-items: center;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 0.6rem 0.85rem 0.6rem 2.2rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  .search-box::before {
+    content: "🔍";
+    position: absolute;
+    left: 0.7rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.9rem;
+  }
+  select, button, input[type="text"], input[type="number"], input[type="date"], textarea {
+    font-family: inherit;
+    font-size: 0.95rem;
+  }
+  select {
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+  }
+  .btn {
+    padding: 0.55rem 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-success { background: var(--success); color: white; }
+  .btn-success:hover { background: #146c2e; }
+  .btn-outline {
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-outline:hover { background: #f0f0f0; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.85rem; }
+  .layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 1.25rem;
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .card h2 {
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+    color: var(--primary-dark);
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 0.4rem;
+  }
+  .form-group { margin-bottom: 0.85rem; }
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 0.25rem;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  #name {
+    font-size: 1.05rem;
+    padding: 0.7rem 0.85rem;
+    min-height: 2.6rem;
+  }
+  .form-group textarea { resize: vertical; min-height: 60px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .photo-preview {
+    width: 100%;
+    max-height: 160px;
+    object-fit: contain;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    background: #fafafa;
+    margin-top: 0.4rem;
+  }
+  .photo-placeholder {
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    background: #fafafa;
+  }
+  .item-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .item-card {
+    display: grid;
+    grid-template-columns: 40px 90px 1fr auto;
+    gap: 0.85rem;
+    align-items: start;
+    padding: 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: white;
+    transition: box-shadow 0.15s;
+  }
+  .item-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .item-card.selected { border-color: var(--primary); background: #f0f6ff; }
+  .item-card img {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: #eee;
+  }
+  .item-card .no-photo {
+    width: 90px;
+    height: 90px;
+    background: #f0f0f0;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+  .item-info h3 { font-size: 1rem; margin-bottom: 0.2rem; }
+  .item-meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.9rem;
+  }
+  .item-meta span::before { content: "• "; color: #ccc; }
+  .item-meta span:first-child::before { content: ""; }
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    background: #eef;
+    color: var(--primary);
+  }
+  .item-actions { display: flex; flex-direction: column; gap: 0.35rem; }
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--muted);
+  }
+  .empty-state p { margin-top: 0.5rem; }
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    z-index: 99999 !important;
+    pointer-events: auto !important;
+  }
+  .modal {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    max-width: 480px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal h3 { margin-bottom: 1rem; }
+  .modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1.25rem; }
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: #1f2328;
+    color: white;
+    padding: 0.75rem 1.25rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.25s;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .logo-icon {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+  }
+  .category-group {
+    margin-bottom: 1.25rem;
+  }
+  .category-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.4rem 0.25rem 0.5rem;
+    border-bottom: 2px solid var(--primary);
+    margin-bottom: 0.65rem;
+  }
+  .category-header h3 {
+    font-size: 0.95rem;
+    color: var(--primary-dark);
+    margin: 0;
+  }
+  .category-total {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .grand-total {
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .photo-path-hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+    word-break: break-all;
+  }
+  .settings-row {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .settings-row label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+  .settings-row input {
+    width: 100%;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.85rem;
+  }
+  select.quick-cat {
+    padding: 0.15rem 0.35rem;
+    font-size: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: #f8fafc;
+    max-width: 130px;
+    cursor: pointer;
+  }
+  select.quick-cat:hover { border-color: var(--primary); }
+  /* iOS-safe hidden file input — display:none blocks programmatic click on Safari */
+  .visually-hidden-file {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0.01;
+    overflow: hidden;
+    z-index: -1;
+  }
+  .btn {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    min-height: 44px; /* better touch targets on iPhone */
+  }
+  .btn-sm { min-height: 36px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <img class="logo-icon" src="data:image/png;base64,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" width="56" height="56" alt="Collectables & Junk">
+    <h1>Collection Catalogue</h1>
+  </div>
+  <div class="stats" id="stats">0 items</div>
+</header>
+
+<div class="container">
+  <div class="toolbar">
+    <div class="search-box">
+      <input type="text" id="search" placeholder="Search name, description, notes…" oninput="renderList()">
+    </div>
+    <select id="filterCategory" onchange="renderList()">
+      <option value="">All categories</option>
+    </select>
+    <select id="filterStatus" onchange="renderList()">
+      <option value="">All statuses</option>
+      <option value="Active">Active</option>
+      <option value="Sold">Sold</option>
+      <option value="Wishlist">Wishlist</option>
+      <option value="On Loan">On Loan</option>
+      <option value="Retired">Retired</option>
+    </select>
+    <button class="btn btn-success" onclick="emailSelected()">✉ Email selected (Gmail)</button>
+    <button type="button" class="btn btn-outline" onclick="copySelectedAdverts()">Ad text (selected)</button>
+    <button type="button" class="btn btn-outline" onclick="exportPriceList(false)">Price list CSV</button>
+    <button type="button" class="btn btn-outline" onclick="exportPriceListExcel(false)">Price list .xlsx</button>
+    <button type="button" class="btn btn-outline" onclick="exportPriceListExcel(true)">.xlsx (selected)</button>
+    <button class="btn btn-outline" onclick="downloadSelectedReport()">⬇ Selected + photos</button>
+    <button type="button" class="btn btn-outline" id="btnExport" onclick="exportJSON(); return false;">Export JSON</button>
+    <label class="btn btn-outline" for="importFile" style="display:inline-flex;align-items:center;cursor:pointer;">Import file</label>
+    <input type="file" id="importFile" class="visually-hidden-file" accept=".json,application/json,text/plain,*/*" onchange="importJSON(event)">
+    <button type="button" class="btn btn-outline" onclick="openPasteImport()">Paste JSON</button>
+  </div>
+
+  <div class="layout">
+    <!-- Add / Edit form -->
+    <div class="card">
+      <h2 id="formTitle">Add new item</h2>
+      <form id="itemForm" onsubmit="saveItem(event)">
+        <input type="hidden" id="editId">
+        <div class="form-group">
+          <label>Name / Title *</label>
+          <input type="text" id="name" required placeholder="e.g. Chitty Chitty Bang Bang / Gift Set 13" style="font-size:1.05rem;padding:0.65rem 0.75rem;min-height:2.5rem;width:100%;">
+        </div>
+        <div class="form-group">
+          <label>Item ID</label>
+          <input type="text" id="itemId" placeholder="e.g. 266 or COL-004" title="Change this if you want to reuse a free number">
+          <div class="photo-path-hint">Leave blank on new items to auto-assign. Edit to reuse a free ID.</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="category"></select>
+            <div style="display:flex;gap:0.35rem;margin-top:0.35rem;">
+              <input type="text" id="newCategory" placeholder="Add category…" style="flex:1;padding:0.35rem 0.5rem;font-size:0.85rem;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="addCategory()">Add</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Manufacturer</label>
+            <select id="manufacturer"></select>
+            <div style="display:flex;gap:0.35rem;margin-top:0.35rem;">
+              <input type="text" id="newManufacturer" placeholder="Add manufacturer…" style="flex:1;padding:0.35rem 0.5rem;font-size:0.85rem;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="addManufacturer()">Add</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Condition</label>
+            <select id="condition">
+              <option value="Mint">Mint</option>
+              <option value="Excellent">Excellent</option>
+              <option value="Good" selected>Good</option>
+              <option value="Fair">Fair</option>
+              <option value="Poor">Poor</option>
+              <option value="Unknown">Unknown</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="description" rows="2" placeholder="Details that help identify it"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Est. Value</label>
+            <input type="number" id="value" step="0.01" min="0" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label>Location</label>
+            <input type="text" id="location" placeholder="Shelf A-3">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Status</label>
+            <select id="status">
+              <option value="Active">Active</option>
+              <option value="Sold">Sold</option>
+              <option value="Wishlist">Wishlist</option>
+              <option value="On Loan">On Loan</option>
+              <option value="Retired">Retired</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Date Added</label>
+            <input type="date" id="dateAdded">
+          </div>
+        </div>
+        <div class="settings-row">
+          <label>Default photos folder (for your reference)</label>
+          <input type="text" id="defaultPhotoPath" placeholder="e.g. C:\Users\You\Pictures\Collection" onchange="savePhotoPath()">
+          <div class="photo-path-hint">Browsers cannot open a folder automatically, but this path is remembered and shown as a reminder when you add photos.</div>
+        </div>
+        <div class="form-group">
+          <label>Photo</label>
+          <input type="file" id="photo" accept="image/*" onchange="previewPhoto(event)">
+          <div class="photo-path-hint" id="photoPathReminder"></div>
+          <div id="photoArea">
+            <div class="photo-placeholder" id="photoPlaceholder">No photo yet</div>
+            <img id="photoPreview" class="photo-preview" style="display:none" alt="Preview">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea id="notes" rows="2" placeholder="Provenance, certificates, repairs…"></textarea>
+        </div>
+        <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+          <button type="submit" class="btn btn-primary" style="flex:1" id="saveBtn">Add item</button>
+          <button type="button" class="btn btn-outline" id="cancelBtn" style="display:none" onclick="resetForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- List -->
+    <div class="card">
+      <h2>Your collection <span id="listCount" style="font-weight:400; color:var(--muted); font-size:0.9rem;"></span></h2>
+      <div class="item-list" id="itemList">
+        <div class="empty-state">
+          <div style="font-size:2.5rem;">📭</div>
+          <p>No items yet. Add your first piece using the form.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Data is stored in this browser (IndexedDB). Keep using the same browser & computer. Export JSON regularly as a backup.
+</footer>
+
+<div class="modal-overlay" id="pasteModal">
+  <div class="modal">
+    <h3>Import catalogue</h3>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.75rem;">
+      <strong>Merge</strong> = keep what you have and add/update from the file (best for phone + PC).<br>
+      <strong>Replace</strong> = throw away the current list and use only the import.<br><br>
+      Prefer <strong>small exports (no photos)</strong> between devices. Photos stay on each device unless you full-export.
+    </p>
+    <textarea id="pasteArea" rows="8" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Long-press here → Paste" style="width:100%;padding:0.6rem;border:1px solid var(--border);border-radius:8px;font-family:monospace;font-size:0.8rem;-webkit-user-select:text;user-select:text;"></textarea>
+    <div class="modal-actions" style="flex-wrap:wrap;">
+      <button type="button" class="btn btn-outline" onclick="closePasteImport()">Cancel</button>
+      <button type="button" class="btn btn-outline" onclick="readClipboardIntoPaste()">From clipboard</button>
+      <button type="button" class="btn btn-primary" onclick="importLastExport(true)">Merge last export</button>
+      <button type="button" class="btn btn-primary" onclick="importFromPaste(true)">Merge pasted</button>
+      <button type="button" class="btn btn-outline" onclick="importLastExport(false)">Replace from last export</button>
+      <button type="button" class="btn btn-outline" onclick="importFromPaste(false)">Replace from paste</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="exportModal">
+  <div class="modal">
+    <h3>Export catalogue</h3>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.75rem;" id="exportHint">
+      Default export is <strong>without photos</strong> (small file). Use this for backup / move. Photos stay on this device unless you choose full export.
+    </p>
+    <textarea id="exportArea" rows="6" style="width:100%;padding:0.6rem;border:1px solid var(--border);border-radius:8px;font-family:monospace;font-size:0.75rem;background:#f8fafc;-webkit-user-select:text;user-select:text;"></textarea>
+    <div class="modal-actions" style="flex-wrap:wrap;">
+      <button type="button" class="btn btn-outline" onclick="closeExportModal()">Close</button>
+      <button type="button" class="btn btn-outline" onclick="prepareExport(true)">Full + photos</button>
+      <button type="button" class="btn btn-outline" onclick="selectExportText()">Select text</button>
+      <button type="button" class="btn btn-outline" onclick="copyExportText()">Copy</button>
+      <button type="button" class="btn btn-primary" onclick="shareExport()">Share / Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'collection_catalogue_v1';
+const DB_NAME = 'CollectionCatalogueDB';
+const DB_STORE = 'catalogue';
+let items = [];
+let currentPhotoData = null; // base64 for the form
+let db = null;
+let lastExportText = ''; // set whenever Export runs — used by "Use last export"
+let categories = [
+  'Books', 'Memorabilia', 'Coins', 'Stamps', 'Art / Prints',
+  'Toys / Figures', 'Records / Vinyl', 'Trading Cards', 'Wine / Spirits',
+  'Tools', 'Furniture', 'Other'
+];
+let manufacturers = [
+  'Corgi', 'Dinky', 'Matchbox', 'Hot Wheels', 'Tri-ang', 'Spot-On',
+  'Lesney', 'Budgie', 'Other'
+];
+
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = function(e) {
+      const database = e.target.result;
+      if (!database.objectStoreNames.contains(DB_STORE)) {
+        database.createObjectStore(DB_STORE);
+      }
+    };
+    req.onsuccess = function(e) {
+      db = e.target.result;
+      resolve(db);
+    };
+    req.onerror = function() { reject(req.error); };
+  });
+}
+
+function idbGet(key) {
+  return openDB().then(database => new Promise((resolve, reject) => {
+    const tx = database.transaction(DB_STORE, 'readonly');
+    const store = tx.objectStore(DB_STORE);
+    const req = store.get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  }));
+}
+
+function idbSet(key, value) {
+  return openDB().then(database => new Promise((resolve, reject) => {
+    const tx = database.transaction(DB_STORE, 'readwrite');
+    const store = tx.objectStore(DB_STORE);
+    const req = store.put(value, key);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  }));
+}
+
+async function load() {
+  // photo path still in localStorage (tiny)
+  const savedPath = localStorage.getItem(STORAGE_KEY + '_photoPath') || '';
+  const pathInput = document.getElementById('defaultPhotoPath');
+  if (pathInput) {
+    pathInput.value = savedPath;
+    updatePhotoPathReminder(savedPath);
+  }
+
+  try {
+    let data = null;
+    try {
+      data = await idbGet('items');
+    } catch (idbErr) {
+      console.warn('IndexedDB get failed', idbErr);
+    }
+    if (!data) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          data = JSON.parse(raw);
+          // try to copy into IDB for next time
+          try { await idbSet('items', data); } catch (_) {}
+        }
+      } catch (_) {}
+    }
+    items = Array.isArray(data) ? data : [];
+  } catch (e) {
+    console.warn('Load failed', e);
+    items = [];
+  }
+
+  // seed examples on first run only
+  if (items.length === 0 && !localStorage.getItem(STORAGE_KEY + '_seeded')) {
+    items = [
+      {
+        id: 'COL-001',
+        name: 'Example Item 1',
+        category: 'Books',
+        manufacturer: '',
+        description: 'First edition hardcover, slight wear on spine',
+        condition: 'Good',
+        value: 45,
+        location: 'Shelf A-3',
+        photo: null,
+        dateAdded: '2026-12-20',
+        status: 'Active',
+        notes: 'Gift from 2023',
+        selected: false
+      },
+      {
+        id: 'COL-002',
+        name: 'Example Item 2',
+        category: 'Memorabilia',
+        manufacturer: '',
+        description: 'Signed limited print, numbered 12/100',
+        condition: 'Excellent',
+        value: 250,
+        location: 'Display case',
+        photo: null,
+        dateAdded: '2026-12-22',
+        status: 'Active',
+        notes: 'Certificate of authenticity in envelope',
+        selected: false
+      }
+    ];
+    localStorage.setItem(STORAGE_KEY + '_seeded', '1');
+    await save();
+  }
+  updateStats();
+}
+
+async function save() {
+  // 1) Try IndexedDB (best capacity)
+  try {
+    await idbSet('items', items);
+    try {
+      localStorage.setItem(STORAGE_KEY + '_meta', JSON.stringify({ count: items.length, ids: items.map(i => i.id) }));
+    } catch (_) {}
+    updateStats();
+    return true;
+  } catch (e) {
+    console.warn('IndexedDB save failed, trying localStorage', e);
+  }
+
+  // 2) Full localStorage
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    updateStats();
+    return true;
+  } catch (e2) {
+    console.warn('Full localStorage failed (likely quota), saving without photos', e2);
+  }
+
+  // 3) Text-only fallback so data is not lost
+  try {
+    const light = items.map(i => {
+      const c = Object.assign({}, i);
+      c.photo = null;
+      return c;
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(light));
+    items = light; // keep memory in sync
+    updateStats();
+    toast('Saved without photos (storage limit). Export JSON for a full backup.');
+    return true;
+  } catch (e3) {
+    console.error('All save methods failed', e3);
+    toast('Could not save — storage full. Export JSON now to avoid data loss.');
+    return false;
+  }
+}
+
+function updateStats() {
+  const total = items.length;
+  const selected = items.filter(i => i.selected).length;
+  document.getElementById('stats').textContent =
+    total + ' item' + (total !== 1 ? 's' : '') +
+    (selected ? '  ·  ' + selected + ' selected' : '');
+}
+
+function nextId() {
+  // Prefer plain numbers (like Corgi 266, 448) when existing ids are numeric;
+  // otherwise COL-001 style. Always editable on the form.
+  const nums = items.map(i => {
+    const m = String(i.id).match(/(\d+)$/);
+    return m ? parseInt(m[1], 10) : 0;
+  });
+  const max = nums.length ? Math.max(...nums) : 100;
+  const allNumeric = items.length > 0 && items.every(i => /^\d+$/.test(String(i.id)));
+  if (allNumeric || items.length === 0) {
+    return String(max + 1);
+  }
+  return 'COL-' + String(max + 1).padStart(3, '0');
+}
+
+function saveLists() {
+  try {
+    localStorage.setItem(STORAGE_KEY + '_categories', JSON.stringify(categories));
+    localStorage.setItem(STORAGE_KEY + '_manufacturers', JSON.stringify(manufacturers));
+  } catch (e) { console.warn(e); }
+}
+
+function loadLists() {
+  try {
+    var c = localStorage.getItem(STORAGE_KEY + '_categories');
+    if (c) {
+      var parsed = JSON.parse(c);
+      if (Array.isArray(parsed) && parsed.length) categories = parsed;
+    }
+    var m = localStorage.getItem(STORAGE_KEY + '_manufacturers');
+    if (m) {
+      var parsedM = JSON.parse(m);
+      if (Array.isArray(parsedM) && parsedM.length) manufacturers = parsedM;
+    }
+  } catch (e) { console.warn(e); }
+  // Also harvest from existing items so nothing is lost
+  items.forEach(function(i) {
+    if (i.category && categories.indexOf(i.category) < 0) categories.push(i.category);
+    if (i.manufacturer && manufacturers.indexOf(i.manufacturer) < 0) manufacturers.push(i.manufacturer);
+  });
+  categories.sort(function(a, b) { return a.localeCompare(b); });
+  manufacturers.sort(function(a, b) { return a.localeCompare(b); });
+  saveLists();
+}
+
+function fillSelect(sel, list, current) {
+  if (!sel) return;
+  var val = current != null ? current : sel.value;
+  sel.innerHTML = list.map(function(x) {
+    return '<option value="' + String(x).replace(/"/g, '&quot;') + '">' + x + '</option>';
+  }).join('');
+  if (val && list.indexOf(val) >= 0) sel.value = val;
+  else if (list.length) sel.selectedIndex = 0;
+}
+
+function refreshCategorySelect(current) {
+  fillSelect(document.getElementById('category'), categories, current);
+}
+
+function refreshManufacturerSelect(current) {
+  var list = manufacturers.slice();
+  // blank option so optional
+  var sel = document.getElementById('manufacturer');
+  if (!sel) return;
+  var val = current != null ? current : sel.value;
+  sel.innerHTML = '<option value="">— none —</option>' + list.map(function(x) {
+    return '<option value="' + String(x).replace(/"/g, '&quot;') + '">' + x + '</option>';
+  }).join('');
+  if (val) sel.value = val;
+  else sel.value = '';
+}
+
+function addCategory() {
+  var input = document.getElementById('newCategory');
+  var name = (input && input.value || '').trim();
+  if (!name) { toast('Type a category name first'); return; }
+  if (categories.indexOf(name) < 0) {
+    categories.push(name);
+    categories.sort(function(a, b) { return a.localeCompare(b); });
+    saveLists();
+  }
+  refreshCategorySelect(name);
+  if (input) input.value = '';
+  toast('Category added: ' + name);
+}
+
+function addManufacturer() {
+  var input = document.getElementById('newManufacturer');
+  var name = (input && input.value || '').trim();
+  if (!name) { toast('Type a manufacturer name first'); return; }
+  if (manufacturers.indexOf(name) < 0) {
+    manufacturers.push(name);
+    manufacturers.sort(function(a, b) { return a.localeCompare(b); });
+    saveLists();
+  }
+  refreshManufacturerSelect(name);
+  if (input) input.value = '';
+  toast('Manufacturer added: ' + name);
+}
+
+function rememberManufacturer(name) {
+  name = (name || '').trim();
+  if (!name) return;
+  if (manufacturers.indexOf(name) < 0) {
+    manufacturers.push(name);
+    manufacturers.sort(function(a, b) { return a.localeCompare(b); });
+    saveLists();
+  }
+}
+
+function rememberCategory(name) {
+  name = (name || '').trim();
+  if (!name) return;
+  if (categories.indexOf(name) < 0) {
+    categories.push(name);
+    categories.sort(function(a, b) { return a.localeCompare(b); });
+    saveLists();
+  }
+}
+
+
+function previewPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024) {
+    toast('Photo too large (max 8 MB). Try a smaller image.');
+    e.target.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      // Compress: max 800px, JPEG ~0.7 quality
+      const max = 800;
+      let w = img.width, h = img.height;
+      if (w > max || h > max) {
+        if (w > h) { h = Math.round(h * max / w); w = max; }
+        else { w = Math.round(w * max / h); h = max; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      currentPhotoData = canvas.toDataURL('image/jpeg', 0.72);
+      const preview = document.getElementById('photoPreview');
+      const ph = document.getElementById('photoPlaceholder');
+      preview.src = currentPhotoData;
+      preview.style.display = 'block';
+      ph.style.display = 'none';
+      toast('Photo ready (compressed)');
+    };
+    img.onerror = function() {
+      toast('Could not read that image');
+      e.target.value = '';
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetForm() {
+  document.getElementById('itemForm').reset();
+  document.getElementById('editId').value = '';
+  document.getElementById('itemId').value = '';
+  document.getElementById('formTitle').textContent = 'Add new item';
+  document.getElementById('saveBtn').textContent = 'Add item';
+  document.getElementById('cancelBtn').style.display = 'none';
+  currentPhotoData = null;
+  document.getElementById('photoPreview').style.display = 'none';
+  document.getElementById('photoPlaceholder').style.display = 'flex';
+  document.getElementById('dateAdded').value = new Date().toISOString().slice(0, 10);
+  // restore photo path (reset() clears it)
+  const savedPath = localStorage.getItem(STORAGE_KEY + '_photoPath') || '';
+  const pathInput = document.getElementById('defaultPhotoPath');
+  if (pathInput) pathInput.value = savedPath;
+  refreshCategorySelect();
+  refreshManufacturerSelect('');
+}
+
+async function saveItem(e) {
+  e.preventDefault();
+  const editId = document.getElementById('editId').value;
+  let newId = document.getElementById('itemId').value.trim();
+  const data = {
+    name: document.getElementById('name').value.trim(),
+    category: document.getElementById('category').value,
+    manufacturer: document.getElementById('manufacturer').value.trim(),
+    description: document.getElementById('description').value.trim(),
+    condition: document.getElementById('condition').value,
+    value: parseFloat(document.getElementById('value').value) || 0,
+    location: document.getElementById('location').value.trim(),
+    status: document.getElementById('status').value,
+    dateAdded: document.getElementById('dateAdded').value || new Date().toISOString().slice(0, 10),
+    notes: document.getElementById('notes').value.trim(),
+    photo: currentPhotoData
+  };
+
+  rememberCategory(data.category);
+  rememberManufacturer(data.manufacturer);
+  refreshCategorySelect(data.category);
+  refreshManufacturerSelect(data.manufacturer);
+
+  if (editId) {
+    // Editing existing item
+    if (!newId) newId = editId;
+    // uniqueness: allow same as current, block if used by another
+    const clash = items.find(i => i.id === newId && i.id !== editId);
+    if (clash) {
+      toast('ID "' + newId + '" is already used by another item');
+      return;
+    }
+    const idx = items.findIndex(i => i.id === editId);
+    if (idx >= 0) {
+      if (!currentPhotoData) data.photo = items[idx].photo;
+      data.id = newId;
+      data.selected = items[idx].selected;
+      items[idx] = data;
+      toast(newId !== editId ? 'Item updated (ID changed to ' + newId + ')' : 'Item updated');
+    }
+  } else {
+    // New item
+    if (!newId) newId = nextId();
+    else {
+      const clash = items.find(i => i.id === newId);
+      if (clash) {
+        toast('ID "' + newId + '" is already used — pick another or leave blank');
+        return;
+      }
+    }
+    data.id = newId;
+    data.selected = false;
+    items.unshift(data);
+    toast('Item added as ' + newId);
+  }
+  const ok = await save();
+  if (ok) {
+    resetForm();
+    renderList();
+  }
+}
+
+function editItem(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  document.getElementById('editId').value = item.id;
+  document.getElementById('itemId').value = item.id;
+  document.getElementById('name').value = item.name;
+  rememberCategory(item.category);
+  rememberManufacturer(item.manufacturer);
+  refreshCategorySelect(item.category);
+  refreshManufacturerSelect(item.manufacturer || '');
+  document.getElementById('description').value = item.description || '';
+  document.getElementById('condition').value = item.condition;
+  document.getElementById('value').value = item.value || '';
+  document.getElementById('location').value = item.location || '';
+  document.getElementById('status').value = item.status;
+  document.getElementById('dateAdded').value = item.dateAdded || '';
+  document.getElementById('notes').value = item.notes || '';
+  currentPhotoData = item.photo || null;
+  const img = document.getElementById('photoPreview');
+  const ph = document.getElementById('photoPlaceholder');
+  if (item.photo) {
+    img.src = item.photo;
+    img.style.display = 'block';
+    ph.style.display = 'none';
+  } else {
+    img.style.display = 'none';
+    ph.style.display = 'flex';
+  }
+  document.getElementById('formTitle').textContent = 'Edit item';
+  document.getElementById('saveBtn').textContent = 'Save changes';
+  document.getElementById('cancelBtn').style.display = 'inline-block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function deleteItem(id) {
+  if (!confirm('Delete this item permanently?')) return;
+  items = items.filter(i => i.id !== id);
+  await save();
+  renderList();
+  toast('Item deleted');
+}
+
+async function toggleSelect(id) {
+  const item = items.find(i => i.id === id);
+  if (item) {
+    item.selected = !item.selected;
+    await save();
+    renderList();
+  }
+}
+
+async function quickChangeCategory(id, newCat) {
+  const item = items.find(i => i.id === id);
+  if (!item || item.category === newCat) return;
+  item.category = newCat;
+  await save();
+  renderList();
+  toast('Category → ' + newCat);
+}
+
+function getFiltered() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  const cat = document.getElementById('filterCategory').value;
+  const st = document.getElementById('filterStatus').value;
+  return items.filter(i => {
+    if (cat && i.category !== cat) return false;
+    if (st && i.status !== st) return false;
+    if (!q) return true;
+    const hay = [i.name, i.description, i.notes, i.location, i.id, i.category].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+}
+
+function renderList() {
+  const list = document.getElementById('itemList');
+  const filtered = getFiltered();
+  document.getElementById('listCount').textContent = '(' + filtered.length + ' shown)';
+
+  // refresh category filter options
+  const cats = [...new Set(items.map(i => i.category))].sort();
+  const sel = document.getElementById('filterCategory');
+  const current = sel.value;
+  sel.innerHTML = '<option value="">All categories</option>' +
+    cats.map(c => `<option value="${c}">${c}</option>`).join('');
+  sel.value = current;
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty-state">
+      <div style="font-size:2.5rem;">${items.length ? '🔎' : '📭'}</div>
+      <p>${items.length ? 'No items match your search.' : 'No items yet. Add your first piece using the form.'}</p>
+    </div>`;
+    updateStats();
+    return;
+  }
+
+  // Group by category
+  const groups = {};
+  filtered.forEach(item => {
+    const cat = item.category || 'Other';
+    if (!groups[cat]) groups[cat] = [];
+    groups[cat].push(item);
+  });
+  const sortedCats = Object.keys(groups).sort();
+
+  let grandTotal = 0;
+  let htmlOut = '';
+
+  sortedCats.forEach(cat => {
+    const groupItems = groups[cat];
+    const catTotal = groupItems.reduce((sum, i) => sum + (Number(i.value) || 0), 0);
+    grandTotal += catTotal;
+
+    htmlOut += `<div class="category-group">
+      <div class="category-header">
+        <h3>${escapeHtml(cat)} <span style="font-weight:400;color:var(--muted);font-size:0.85rem;">(${groupItems.length})</span></h3>
+        <div class="category-total">£${catTotal.toFixed(2)}</div>
+      </div>`;
+
+    htmlOut += groupItems.map(item => `
+    <div class="item-card ${item.selected ? 'selected' : ''}">
+      <div>
+        <input type="checkbox" ${item.selected ? 'checked' : ''} onchange="toggleSelect('${item.id}')" title="Select for email">
+      </div>
+      <div>
+        ${item.photo
+          ? `<img src="${item.photo}" alt="">`
+          : `<div class="no-photo">No photo</div>`}
+      </div>
+      <div class="item-info">
+        <h3>${escapeHtml(item.name)} <span class="badge">${escapeHtml(item.id)}</span></h3>
+        <div class="item-meta" style="align-items:center;">
+          <select class="quick-cat" onchange="quickChangeCategory('${item.id}', this.value)" title="Change category" onclick="event.stopPropagation()">
+            ${categories.map(c =>
+              `<option value="${c}" ${item.category === c ? 'selected' : ''}>${c}</option>`
+            ).join('')}
+          </select>
+          <span>${escapeHtml(item.condition)}</span>
+          <span>${item.value ? '£' + Number(item.value).toFixed(2) : '—'}</span>
+          <span>${escapeHtml(item.location || '—')}</span>
+          <span>${escapeHtml(item.status)}</span>
+        </div>
+        ${item.description ? `<p style="font-size:0.85rem; margin-top:0.35rem; color:#444;">${escapeHtml(item.description)}</p>` : ''}
+      </div>
+      <div class="item-actions">
+        <button class="btn btn-outline btn-sm" onclick="copyAdvertText('${item.id}')">Ad text</button>
+        <button class="btn btn-outline btn-sm" onclick="editItem('${item.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteItem('${item.id}')">Delete</button>
+      </div>
+    </div>
+  `).join('');
+
+    // category subtotal at bottom of group
+    htmlOut += `<div style="text-align:right; font-size:0.85rem; color:var(--muted); padding:0.35rem 0.25rem 0.25rem;">
+      ${escapeHtml(cat)} total: <strong style="color:var(--primary);">£${catTotal.toFixed(2)}</strong>
+    </div></div>`;
+  });
+
+  // Grand total
+  htmlOut += `<div class="grand-total">
+    <span>Grand total (shown)</span>
+    <span>£${grandTotal.toFixed(2)}</span>
+  </div>`;
+
+  list.innerHTML = htmlOut;
+  updateStats();
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildSelectedText(selected) {
+  const lines = selected.map(i => {
+    return `${i.id} — ${i.name}` +
+      (i.category ? ` [${i.category}]` : '') +
+      (i.condition ? ` · ${i.condition}` : '') +
+      (i.value ? ` · £${Number(i.value).toFixed(2)}` : '') +
+      (i.location ? ` · ${i.location}` : '') +
+      (i.description ? `\n   ${i.description}` : '');
+  });
+  return 'Selected items from my collection:\n\n' + lines.join('\n\n') +
+    '\n\n— sent from Collection Catalogue\n(Photos: use the "Selected + photos" download and attach that HTML file, or attach the individual images.)';
+}
+
+function csvEscape(val) {
+  var s = (val == null ? '' : String(val));
+  if (/[",\n\r]/.test(s)) {
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+
+function buildPriceListRows(onlySelected) {
+  var list = onlySelected ? items.filter(function(i) { return i.selected; }) : items.slice();
+  // Prefer Active items when exporting full list, but include all if user selected specifically
+  if (!onlySelected) {
+    var active = list.filter(function(i) { return !i.status || i.status === 'Active'; });
+    if (active.length) list = active;
+  }
+  list.sort(function(a, b) {
+    return String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
+  });
+  return list;
+}
+
+/** CSV columns aligned for quote/invoice line-item import:
+ *  SKU, Description, Qty, UnitPrice, Category, Condition, Notes, Location, Status
+ */
+function buildPriceListCSV(onlySelected) {
+  var list = buildPriceListRows(onlySelected);
+  // Matches working quote/invoice import: Item no | Description | Manufacturer | Price
+  var header = ['Item no', 'Description', 'Manufacturer', 'Price'];
+  var lines = [header.join(',')];
+  list.forEach(function(i) {
+    var desc = i.name || '';
+    if (i.description) desc = desc + (desc ? ' — ' : '') + i.description;
+    var mfr = i.manufacturer || i.category || '';
+    lines.push([
+      csvEscape(i.id),
+      csvEscape(desc),
+      csvEscape(mfr),
+      csvEscape(i.value != null ? Number(i.value).toFixed(2) : '0.00')
+    ].join(','));
+  });
+  return { csv: lines.join('\n'), count: list.length };
+}
+
+function exportPriceList(onlySelected) {
+  var built = buildPriceListCSV(!!onlySelected);
+  if (built.count === 0) {
+    toast(onlySelected ? 'Select items first' : 'No items to export');
+    return;
+  }
+  lastExportText = built.csv;
+  try { sessionStorage.setItem('catalogue_last_export', built.csv); } catch (_) {}
+
+  var area = document.getElementById('exportArea');
+  var modal = document.getElementById('exportModal');
+  var hint = document.getElementById('exportHint');
+  if (hint) {
+    hint.innerHTML = 'Price list CSV (' + built.count + ' lines) for quote/invoice import. Columns: <strong>Item no, Description, Manufacturer, Price</strong> (same as your Corgi Catalogue). Share/Save the file, or Copy and paste into Excel / your invoice manager.';
+  }
+  if (area && modal) {
+    area.value = built.csv;
+    modal.classList.add('open');
+    modal.style.display = 'flex';
+    modal.style.zIndex = '99999';
+  }
+
+  // Also try download as .csv
+  try {
+    var blob = new Blob([built.csv], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'price-list-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+  } catch (_) {}
+
+  toast('Price list ready (' + built.count + ' items) — Share/Save or Copy');
+}
+
+/** Minimal ZIP (STORE) + XLSX writer — real .xlsx for quote/invoice import */
+function _crc32(buf) {
+  var table = _crc32.table;
+  if (!table) {
+    table = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+    _crc32.table = table;
+  }
+  var crc = 0xFFFFFFFF;
+  for (var i = 0; i < buf.length; i++) crc = table[(crc ^ buf[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function _u8(str) {
+  return new TextEncoder().encode(str);
+}
+
+function _concat(arrays) {
+  var len = 0;
+  arrays.forEach(function(a) { len += a.length; });
+  var out = new Uint8Array(len);
+  var off = 0;
+  arrays.forEach(function(a) { out.set(a, off); off += a.length; });
+  return out;
+}
+
+function _le32(n) {
+  return new Uint8Array([n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255]);
+}
+function _le16(n) {
+  return new Uint8Array([n & 255, (n >>> 8) & 255]);
+}
+
+function zipStore(files) {
+  // files: [{name: string, data: Uint8Array}]
+  var localParts = [];
+  var centralParts = [];
+  var offset = 0;
+  files.forEach(function(f) {
+    var nameBytes = _u8(f.name);
+    var data = f.data;
+    var crc = _crc32(data);
+    var local = _concat([
+      _u8('PK\x03\x04'),
+      _le16(20), _le16(0), _le16(0),
+      _le16(0), _le16(0),
+      _le32(crc),
+      _le32(data.length),
+      _le32(data.length),
+      _le16(nameBytes.length),
+      _le16(0),
+      nameBytes,
+      data
+    ]);
+    localParts.push(local);
+    var central = _concat([
+      _u8('PK\x01\x02'),
+      _le16(20), _le16(20), _le16(0), _le16(0),
+      _le16(0), _le16(0),
+      _le32(crc),
+      _le32(data.length),
+      _le32(data.length),
+      _le16(nameBytes.length),
+      _le16(0), _le16(0), _le16(0), _le16(0),
+      _le32(0),
+      _le32(offset),
+      nameBytes
+    ]);
+    centralParts.push(central);
+    offset += local.length;
+  });
+  var centralDir = _concat(centralParts);
+  var end = _concat([
+    _u8('PK\x05\x06'),
+    _le16(0), _le16(0),
+    _le16(files.length), _le16(files.length),
+    _le32(centralDir.length),
+    _le32(offset),
+    _le16(0)
+  ]);
+  return _concat(localParts.concat([centralDir, end]));
+}
+
+function xmlEsc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildPriceListXlsx(onlySelected) {
+  var list = buildPriceListRows(!!onlySelected);
+  var sheetRows = '';
+  // header
+  sheetRows += '<row r="1">';
+  ['Item no', 'Description', 'Manufacturer', 'Price'].forEach(function(h, idx) {
+    var col = String.fromCharCode(65 + idx);
+    sheetRows += '<c r="' + col + '1" t="inlineStr"><is><t>' + xmlEsc(h) + '</t></is></c>';
+  });
+  sheetRows += '</row>';
+  list.forEach(function(item, i) {
+    var r = i + 2;
+    var desc = item.name || '';
+    if (item.description) desc = desc + (desc ? ' — ' : '') + item.description;
+    var mfr = item.manufacturer || item.category || '';
+    var price = item.value != null ? Number(item.value) : 0;
+    var idStr = String(item.id || '');
+    sheetRows += '<row r="' + r + '">';
+    sheetRows += '<c r="A' + r + '" t="inlineStr"><is><t>' + xmlEsc(idStr) + '</t></is></c>';
+    sheetRows += '<c r="B' + r + '" t="inlineStr"><is><t>' + xmlEsc(desc) + '</t></is></c>';
+    sheetRows += '<c r="C' + r + '" t="inlineStr"><is><t>' + xmlEsc(mfr) + '</t></is></c>';
+    sheetRows += '<c r="D' + r + '"><v>' + price + '</v></c>';
+    sheetRows += '</row>';
+  });
+
+  var sheet1 = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<sheetData>' + sheetRows + '</sheetData></worksheet>';
+
+  var workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+    '<sheets><sheet name="PriceList" sheetId="1" r:id="rId1"/></sheets></workbook>';
+
+  var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+    '</Relationships>';
+
+  var wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+    '</Relationships>';
+
+  var contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+    '</Types>';
+
+  var bytes = zipStore([
+    { name: '[Content_Types].xml', data: _u8(contentTypes) },
+    { name: '_rels/.rels', data: _u8(rels) },
+    { name: 'xl/workbook.xml', data: _u8(workbook) },
+    { name: 'xl/_rels/workbook.xml.rels', data: _u8(wbRels) },
+    { name: 'xl/worksheets/sheet1.xml', data: _u8(sheet1) }
+  ]);
+
+  return { bytes: bytes, count: list.length };
+}
+
+function exportPriceListExcel(onlySelected) {
+  var built = buildPriceListXlsx(!!onlySelected);
+  if (built.count === 0) {
+    toast(onlySelected ? 'Select items first' : 'No items to export');
+    return;
+  }
+  var filename = 'price-list-' + new Date().toISOString().slice(0, 10) + '.xlsx';
+  lastExportIsExcel = true;
+  lastExportBytes = built.bytes;
+  lastExportText = '';
+  try {
+    var blob = new Blob([built.bytes], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+  } catch (err) {
+    console.error(err);
+    toast('Download failed — try Share if available');
+  }
+
+  var area = document.getElementById('exportArea');
+  var modal = document.getElementById('exportModal');
+  var hint = document.getElementById('exportHint');
+  if (hint) {
+    hint.innerHTML = 'Real <strong>.xlsx</strong> price list (' + built.count + ' items): <strong>Item no, Description, Manufacturer, Price</strong>. Use the downloaded file in your quote/invoice manager.';
+  }
+  if (area && modal) {
+    area.value = filename + ' downloaded (' + built.count + ' items).\n\nColumns: Item no | Description | Manufacturer | Price\n\nOn iPhone: check Files / Downloads, or use Share / Save below.';
+    modal.classList.add('open');
+    modal.style.display = 'flex';
+    modal.style.zIndex = '99999';
+  }
+  toast('Excel .xlsx ready (' + built.count + ' items)');
+}
+
+var lastExportIsExcel = false;
+var lastExportBytes = null;
+
+
+function formatAdvertText(item) {
+  var lines = [];
+  lines.push(item.name || 'Item for sale');
+  lines.push('');
+  if (item.description) {
+    lines.push(item.description);
+    lines.push('');
+  }
+  if (item.category) lines.push('Category: ' + item.category);
+  if (item.condition) lines.push('Condition: ' + item.condition);
+  if (item.value) lines.push('Price: £' + Number(item.value).toFixed(2));
+  if (item.location) lines.push('Location: ' + item.location);
+  if (item.notes) {
+    lines.push('');
+    lines.push(item.notes);
+  }
+  lines.push('');
+  lines.push('Item ref: ' + (item.id || ''));
+  lines.push('');
+  lines.push('Happy to answer questions. Collection or delivery by arrangement.');
+  return lines.join('\n');
+}
+
+function copyTextRobust(text, successMsg) {
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '1px';
+    ta.style.height = '1px';
+    ta.style.opacity = '0.01';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (_) {}
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+    if (ok) {
+      toast(successMsg || 'Copied ✓');
+    } else {
+      // show modal so user can long-press copy
+      showTextForCopy(text, successMsg || 'Long-press → Copy');
+    }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() {
+      toast(successMsg || 'Copied ✓');
+    }).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
+function showTextForCopy(text, hint) {
+  var area = document.getElementById('exportArea');
+  var modal = document.getElementById('exportModal');
+  var h = document.getElementById('exportHint');
+  if (area && modal) {
+    area.value = text;
+    if (h) h.innerHTML = hint || 'Long-press the text → Select All → Copy, then paste into your advert.';
+    modal.classList.add('open');
+    modal.style.display = 'flex';
+    modal.style.zIndex = '99999';
+    setTimeout(function() {
+      try {
+        area.focus();
+        area.select();
+        area.setSelectionRange(0, text.length);
+      } catch (_) {}
+    }, 200);
+    toast(hint || 'Select text and copy');
+  } else {
+    alert(text);
+  }
+}
+
+function copyAdvertText(id) {
+  var item = items.find(function(i) { return i.id === id; });
+  if (!item) {
+    toast('Item not found');
+    return;
+  }
+  var text = formatAdvertText(item);
+  copyTextRobust(text, 'Ad text copied ✓ — paste into eBay / Facebook');
+}
+
+function copySelectedAdverts() {
+  var selected = items.filter(function(i) { return i.selected; });
+  if (selected.length === 0) {
+    toast('Select one or more items first');
+    return;
+  }
+  var blocks = selected.map(formatAdvertText);
+  var text = blocks.join('\n\n----------------------------\n\n');
+  copyTextRobust(text, selected.length + ' ad texts copied ✓');
+}
+
+function emailSelected() {
+  const selected = items.filter(i => i.selected);
+  if (selected.length === 0) {
+    toast('Select at least one item first (tick the checkbox)');
+    return;
+  }
+  const body = buildSelectedText(selected);
+  const subject = 'Collection items (' + selected.length + ')';
+  const cc = 'bighcollectables@gmail.com';
+
+  // Gmail compose URL — To left blank, collection address in CC
+  const gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=' +
+    '&cc=' + encodeURIComponent(cc) +
+    '&su=' + encodeURIComponent(subject) +
+    '&body=' + encodeURIComponent(body);
+
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(body).then(() => {
+      toast(isIOS ? 'List copied · opening Mail/Gmail…' : 'List copied · opening Gmail…');
+    }).catch(() => toast('Opening email…'));
+  } else {
+    toast('Opening email…');
+  }
+
+  if (isIOS) {
+    // mailto works more reliably with Apple Mail / Gmail app on iPhone
+    const mailto = 'mailto:?cc=' + encodeURIComponent(cc) +
+      '&subject=' + encodeURIComponent(subject) +
+      '&body=' + encodeURIComponent(body);
+    window.location.href = mailto;
+  } else {
+    window.open(gmailUrl, '_blank');
+  }
+}
+
+/** Create a self-contained HTML report with small embedded photos for the selected items.
+ *  User can attach this single file to the Gmail message. */
+function downloadSelectedReport() {
+  const selected = items.filter(i => i.selected);
+  if (selected.length === 0) {
+    toast('Select at least one item first');
+    return;
+  }
+
+  // Build small thumbnails (max ~320px) via canvas to keep file size reasonable
+  const promises = selected.map(item => {
+    if (!item.photo) return Promise.resolve({ item, thumb: null });
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = function() {
+        const max = 320;
+        let w = img.width, h = img.height;
+        if (w > max || h > max) {
+          if (w > h) { h = Math.round(h * max / w); w = max; }
+          else { w = Math.round(w * max / h); h = max; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        // JPEG at moderate quality for smaller size
+        const thumb = canvas.toDataURL('image/jpeg', 0.72);
+        resolve({ item, thumb });
+      };
+      img.onerror = () => resolve({ item, thumb: null });
+      img.src = item.photo;
+    });
+  });
+
+  Promise.all(promises).then(results => {
+    let cards = results.map(({ item, thumb }) => {
+      const imgHtml = thumb
+        ? `<img src="${thumb}" alt="" style="max-width:320px;max-height:240px;border-radius:6px;display:block;margin-bottom:8px;">`
+        : `<div style="width:120px;height:90px;background:#eee;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#888;font-size:12px;margin-bottom:8px;">No photo</div>`;
+      return `
+      <div style="border:1px solid #ddd;border-radius:10px;padding:14px;margin-bottom:14px;page-break-inside:avoid;">
+        ${imgHtml}
+        <div style="font-weight:600;font-size:15px;">${escapeHtml(item.name)} <span style="color:#666;font-weight:400;font-size:12px;">${escapeHtml(item.id)}</span></div>
+        <div style="font-size:13px;color:#555;margin-top:4px;">
+          ${escapeHtml(item.category)} · ${escapeHtml(item.condition)}
+          ${item.value ? ' · £' + Number(item.value).toFixed(2) : ''}
+          ${item.location ? ' · ' + escapeHtml(item.location) : ''}
+          · ${escapeHtml(item.status)}
+        </div>
+        ${item.description ? `<p style="font-size:13px;margin:6px 0 0;color:#333;">${escapeHtml(item.description)}</p>` : ''}
+        ${item.notes ? `<p style="font-size:12px;margin:4px 0 0;color:#666;"><em>${escapeHtml(item.notes)}</em></p>` : ''}
+      </div>`;
+    }).join('');
+
+    const report = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Selected collection items</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;color:#222;line-height:1.45;}
+  h1{font-size:1.25rem;color:#1F4E79;border-bottom:2px solid #E2EFDA;padding-bottom:6px;}
+  .meta{font-size:13px;color:#666;margin-bottom:20px;}
+</style></head><body>
+<h1>Selected collection items (${selected.length})</h1>
+<p class="meta">Generated ${new Date().toLocaleString()} · Collection Catalogue</p>
+${cards}
+<p style="font-size:12px;color:#888;margin-top:24px;">You can attach this file to an email, or open it and print / save as PDF.</p>
+</body></html>`;
+
+    const blob = new Blob([report], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'collection-selected-' + new Date().toISOString().slice(0,10) + '.html';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+    toast('Report downloaded — check Files / Downloads');
+  });
+}
+
+
+function itemsForExport(includePhotos) {
+  if (!includePhotos) {
+    return items.map(function(i) {
+      return {
+        id: i.id,
+        name: i.name,
+        category: i.category,
+        manufacturer: i.manufacturer || '',
+        description: i.description || '',
+        condition: i.condition || '',
+        value: i.value || 0,
+        location: i.location || '',
+        photo: null,
+        dateAdded: i.dateAdded || '',
+        status: i.status || 'Active',
+        notes: i.notes || '',
+        selected: false
+      };
+    });
+  }
+  return items;
+}
+
+function prepareExport(includePhotos) {
+  try { toast(includePhotos ? 'Preparing full export (large)…' : 'Preparing small export…'); } catch (_) {}
+  try {
+    if (typeof items === 'undefined' || !Array.isArray(items)) {
+      alert('No catalogue data loaded yet. Wait a second and try again.');
+      return;
+    }
+    var data = itemsForExport(!!includePhotos);
+    var text = JSON.stringify(data, null, 2);
+    lastExportText = text;
+    lastExportIsExcel = false;
+    try { sessionStorage.setItem('catalogue_last_export', text); } catch (_) {}
+
+    var area = document.getElementById('exportArea');
+    var modal = document.getElementById('exportModal');
+    var hint = document.getElementById('exportHint');
+    if (hint) {
+      hint.innerHTML = includePhotos
+        ? 'Full export <strong>includes photos</strong> — file can be very large. Prefer small export for iPhone.'
+        : 'Small export <strong>without photos</strong> (' + text.length + ' characters, ' + data.length + ' items). Best for backup and iPhone.';
+    }
+    if (!area || !modal) {
+      alert('Export screen missing — re-download the app file.');
+      return;
+    }
+    area.value = text;
+    modal.classList.add('open');
+    modal.style.display = 'flex';
+    modal.style.zIndex = '99999';
+    toast('Export ready — Share / Save (or Use last export to re-import)');
+  } catch (err) {
+    alert('Export error: ' + (err && err.message ? err.message : String(err)));
+  }
+}
+
+function exportJSON() {
+  // Default: small export without photos
+  prepareExport(false);
+}
+
+function closeExportModal() {
+  var modal = document.getElementById('exportModal');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.style.display = '';
+  }
+}
+
+function selectExportText() {
+  const area = document.getElementById('exportArea');
+  if (!area) return;
+  area.focus();
+  area.select();
+  try { area.setSelectionRange(0, area.value.length); } catch (_) {}
+  toast('Text selected — long-press → Copy');
+}
+
+function copyExportText() {
+  const area = document.getElementById('exportArea');
+  if (!area || !area.value) {
+    toast('Nothing to copy');
+    return;
+  }
+  const text = area.value;
+
+  // Try Clipboard API (works on https; often blocked on file://)
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() {
+      toast('Copied ✓ — open Paste JSON and paste');
+    }).catch(function() {
+      // Fall through to select + execCommand
+      try {
+        area.focus();
+        area.select();
+        area.setSelectionRange(0, text.length);
+        if (document.execCommand('copy')) {
+          toast('Copied ✓ — open Paste JSON and paste');
+        } else {
+          toast('Tap Select text, then long-press → Copy');
+        }
+      } catch (_) {
+        toast('Tap Select text, then long-press → Copy');
+      }
+    });
+    return;
+  }
+
+  try {
+    area.focus();
+    area.select();
+    area.setSelectionRange(0, text.length);
+    if (document.execCommand('copy')) {
+      toast('Copied ✓ — open Paste JSON and paste');
+    } else {
+      toast('Tap Select text, then long-press → Copy');
+    }
+  } catch (_) {
+    toast('Tap Select text, then long-press → Copy');
+  }
+}
+
+async function shareExport() {
+  const text = (document.getElementById('exportArea') && document.getElementById('exportArea').value) || JSON.stringify(items, null, 2);
+  const isExcel = !!lastExportIsExcel && lastExportBytes;
+  const isCsv = !isExcel && (text.trim().indexOf('Item no,Description') === 0 || text.trim().indexOf('SKU,') === 0);
+  const payload = isExcel ? lastExportBytes : text;
+  const filename = isExcel
+    ? ('price-list-' + new Date().toISOString().slice(0, 10) + '.xlsx')
+    : (isCsv
+      ? ('price-list-' + new Date().toISOString().slice(0, 10) + '.csv')
+      : ('collection-catalogue-' + new Date().toISOString().slice(0, 10) + '.json'));
+
+
+  // iOS / modern browsers: Web Share with file
+  try {
+    if (navigator.share) {
+      const file = new File([payload], filename, { type: isExcel ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : (isCsv ? 'text/csv' : 'application/json') });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Collection catalogue' });
+        toast('Shared / saved');
+        return;
+      }
+      // Share as text if files not supported
+      await navigator.share({ title: 'Collection catalogue', text: isExcel ? filename : payload });
+      toast('Shared');
+      return;
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      toast('Share cancelled');
+      return;
+    }
+    console.warn('Share failed', err);
+  }
+
+  // Fallback: download link
+  try {
+    const blob = new Blob([payload], { type: isExcel ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : (isCsv ? 'text/csv' : 'application/json') });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+    toast('Download started — check Files');
+  } catch (err2) {
+    toast('Use Select text → long-press → Copy instead');
+  }
+}
+
+function cleanImportText(text) {
+  var s = String(text || '');
+  // strip BOM, zero-width chars, curly quotes often introduced by mobile paste
+  s = s.replace(/^\uFEFF/, '');
+  s = s.replace(/[\u200B-\u200D\uFEFF]/g, '');
+  s = s.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'");
+  s = s.trim();
+  // if user pasted with accidental leading junk before [
+  var iArr = s.indexOf('[');
+  var iObj = s.indexOf('{');
+  if (iArr >= 0 && (iObj < 0 || iArr <= iObj)) {
+    s = s.slice(iArr);
+  } else if (iObj >= 0) {
+    s = s.slice(iObj);
+  }
+  // trim trailing junk after last ] or }
+  var lastArr = s.lastIndexOf(']');
+  var lastObj = s.lastIndexOf('}');
+  var last = Math.max(lastArr, lastObj);
+  if (last >= 0) s = s.slice(0, last + 1);
+  return s;
+}
+
+function parseImportText(text) {
+  if (!text || !String(text).trim()) throw new Error('Empty data — paste the JSON first');
+  var s = cleanImportText(text);
+  if (!s) throw new Error('Empty data after cleaning');
+
+  var parsed;
+  try {
+    parsed = JSON.parse(s);
+  } catch (e) {
+    var preview = s.slice(0, 40).replace(/\n/g, ' ');
+    throw new Error('Not valid JSON (' + (e.message || 'parse error') + '). Starts with: ' + preview);
+  }
+
+  var data = parsed;
+  if (!Array.isArray(data) && data && Array.isArray(data.items)) data = data.items;
+  if (!Array.isArray(data)) throw new Error('JSON must be a list of items [ ... ]');
+  if (data.length === 0) throw new Error('List contains 0 items');
+  return data;
+}
+
+function mapImportRows(data) {
+  return data.map((d, idx) => ({
+    id: (d && d.id) ? String(d.id) : ('COL-' + String(idx + 1).padStart(3, '0')),
+    name: (d && d.name) ? String(d.name) : 'Untitled',
+    category: (d && d.category) ? String(d.category) : 'Other',
+    manufacturer: (d && d.manufacturer) ? String(d.manufacturer) : '',
+    description: (d && d.description) ? String(d.description) : '',
+    condition: (d && d.condition) ? String(d.condition) : 'Unknown',
+    value: (d && d.value != null) ? Number(d.value) || 0 : 0,
+    location: (d && d.location) ? String(d.location) : '',
+    photo: (d && d.photo && String(d.photo).indexOf('data:') === 0) ? d.photo : null,
+    dateAdded: (d && d.dateAdded) ? String(d.dateAdded) : new Date().toISOString().slice(0, 10),
+    status: (d && d.status) ? String(d.status) : 'Active',
+    notes: (d && d.notes) ? String(d.notes) : '',
+    selected: false
+  }));
+}
+
+async function applyImportData(data, sourceLabel, merge) {
+  // merge=true: update matching IDs, add new IDs, keep local-only items
+  // merge=false: replace entire list
+  // No window.confirm — unreliable on iPhone / in-app browsers
+  var incoming;
+  try {
+    incoming = mapImportRows(data);
+  } catch (mapErr) {
+    alert('Could not map items: ' + mapErr);
+    return false;
+  }
+
+  var added = 0, updated = 0, kept = 0;
+
+  if (merge) {
+    var byId = {};
+    items.forEach(function(i) { byId[i.id] = i; });
+
+    incoming.forEach(function(inc) {
+      var existing = byId[inc.id];
+      if (existing) {
+        // Update fields from import; keep local photo if import has none
+        var photo = inc.photo || existing.photo || null;
+        byId[inc.id] = Object.assign({}, existing, inc, { photo: photo, selected: false });
+        updated++;
+      } else {
+        byId[inc.id] = inc;
+        added++;
+      }
+    });
+
+    // Keep local items not in the import
+    var incomingIds = {};
+    incoming.forEach(function(i) { incomingIds[i.id] = true; });
+    Object.keys(byId).forEach(function(id) {
+      if (!incomingIds[id]) kept++;
+    });
+
+    items = Object.keys(byId).map(function(id) { return byId[id]; });
+    // Stable-ish order: by id
+    items.sort(function(a, b) {
+      return String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
+    });
+  } else {
+    items = incoming;
+    added = incoming.length;
+    updated = 0;
+    kept = 0;
+  }
+
+  var ok = false;
+  try {
+    ok = await save();
+  } catch (saveErr) {
+    alert('Save error: ' + saveErr);
+    ok = false;
+  }
+  try {
+    renderList();
+    updateStats();
+  } catch (renErr) {
+    console.error(renErr);
+  }
+
+  var summary = merge
+    ? ('Merged ✓  +' + added + ' new, ~' + updated + ' updated, ' + kept + ' kept local')
+    : ('Replaced ✓  ' + items.length + ' items');
+  toast(summary);
+  return true;
+}
+
+function importJSON(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) {
+    toast('No file selected');
+    return;
+  }
+  toast('Reading “' + file.name + '”…');
+  let settled = false;
+  const timer = setTimeout(function() {
+    if (!settled) {
+      toast('Still reading… If this hangs, use Paste JSON instead');
+    }
+  }, 4000);
+  const reader = new FileReader();
+  reader.onload = async function(ev) {
+    settled = true;
+    clearTimeout(timer);
+    try {
+      const data = parseImportText(ev.target.result);
+      await applyImportData(data, file.name, true);
+    } catch (err) {
+      console.error(err);
+      toast(err.message || 'Import failed');
+    }
+    e.target.value = '';
+  };
+  reader.onerror = function() {
+    settled = true;
+    clearTimeout(timer);
+    toast('Could not read file — try Paste JSON instead');
+    e.target.value = '';
+  };
+  try {
+    reader.readAsText(file);
+  } catch (err) {
+    settled = true;
+    clearTimeout(timer);
+    toast('Read blocked — use Paste JSON instead');
+    e.target.value = '';
+  }
+}
+
+function openPasteImport() {
+  var area = document.getElementById('pasteArea');
+  var modal = document.getElementById('pasteModal');
+  if (area) area.value = '';
+  if (modal) {
+    modal.classList.add('open');
+    modal.style.display = 'flex';
+    modal.style.zIndex = '99999';
+  }
+  // Restore last export from session if memory was cleared
+  if (!lastExportText) {
+    try { lastExportText = sessionStorage.getItem('catalogue_last_export') || ''; } catch (_) {}
+  }
+}
+
+function closePasteImport() {
+  var modal = document.getElementById('pasteModal');
+  if (modal) {
+    modal.classList.remove('open');
+    modal.style.display = '';
+  }
+}
+
+async function importFromPaste(merge) {
+  if (typeof merge === 'undefined') merge = true;
+  var area = document.getElementById('pasteArea');
+  var text = area ? area.value : '';
+  if (!text || !String(text).trim()) {
+    toast('Box is empty — long-press → Paste, or use Merge last export');
+    return;
+  }
+  toast((merge ? 'Merging' : 'Replacing with') + ' ' + text.length + ' characters…');
+  try {
+    var data = parseImportText(text);
+    var ok = await applyImportData(data, 'paste', merge);
+    if (ok) {
+      closePasteImport();
+      alert((merge ? 'Merge complete.' : 'Replace complete.') + '\n\nCatalogue now has ' + items.length + ' items.');
+    }
+  } catch (err) {
+    console.error(err);
+    alert('Import failed:\n\n' + (err.message || String(err)));
+    toast(err.message || 'Import failed');
+  }
+}
+
+async function importLastExport(merge) {
+  if (typeof merge === 'undefined') merge = true;
+  if (!lastExportText) {
+    try { lastExportText = sessionStorage.getItem('catalogue_last_export') || ''; } catch (_) {}
+  }
+  if (!lastExportText) {
+    toast('No export yet — tap Export JSON first, then come back here');
+    return;
+  }
+  try {
+    var data = parseImportText(lastExportText);
+    var ok = await applyImportData(data, 'last export', merge);
+    if (ok) {
+      closePasteImport();
+      alert((merge ? 'Merge complete.' : 'Replace complete.') + '\n\nCatalogue now has ' + items.length + ' items.');
+    }
+  } catch (err) {
+    toast(err.message || 'Import failed');
+  }
+}
+
+async function readClipboardIntoPaste() {
+  var area = document.getElementById('pasteArea');
+  if (!area) return;
+  // Clipboard read often blocked in Dropbox / file pages — try anyway
+  if (navigator.clipboard && navigator.clipboard.readText) {
+    try {
+      var text = await navigator.clipboard.readText();
+      if (text && text.trim()) {
+        area.value = text;
+        toast('Pasted from clipboard — tap Import pasted');
+        return;
+      }
+      toast('Clipboard is empty');
+      return;
+    } catch (err) {
+      toast('Clipboard blocked here — long-press the box → Paste, or use Use last export');
+      return;
+    }
+  }
+  toast('Long-press the box → Paste');
+  try { area.focus(); } catch (_) {}
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function savePhotoPath() {
+  const val = document.getElementById('defaultPhotoPath').value.trim();
+  localStorage.setItem(STORAGE_KEY + '_photoPath', val);
+  updatePhotoPathReminder(val);
+  toast(val ? 'Photo folder path saved' : 'Photo folder path cleared');
+}
+
+function updatePhotoPathReminder(path) {
+  const el = document.getElementById('photoPathReminder');
+  if (!el) return;
+  if (path) {
+    el.textContent = 'Suggested folder: ' + path;
+  } else {
+    el.textContent = '';
+  }
+}
+
+// init
+(async function init() {
+  try {
+    var dateEl = document.getElementById('dateAdded');
+    if (dateEl) dateEl.value = new Date().toISOString().slice(0, 10);
+
+    // Extra binding so Export works even if inline onclick is blocked
+    var btn = document.getElementById('btnExport');
+    if (btn) {
+      btn.addEventListener('click', function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        exportJSON();
+      }, false);
+    }
+
+    await load();
+    loadLists();
+    refreshCategorySelect();
+    refreshManufacturerSelect();
+    renderList();
+  } catch (err) {
+    console.error('Init error', err);
+    try { toast('Started with errors — try Export anyway'); } catch (_) {}
+    try {
+      loadLists();
+      refreshCategorySelect();
+      refreshManufacturerSelect();
+      renderList();
+    } catch (_) {}
+  }
+})();
+</script>
+</body>
+</html>
